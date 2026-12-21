@@ -11,20 +11,27 @@ var GTM_ID = "GTM-K55HD2N8";
    Ne modifiez pas la suite : c'est le code officiel de Google Tag Manager.
    --------------------------------------------------------------------- */
 * Le dictionnaire : vocabulaire de la boutique → vocabulaire GA4 */
-(function () {
-  "use strict";
-  window.dataLayer = window.dataLayer || [];
-  var id = (GTM_ID || "").trim().toUpperCase();
-  window.KOP_GTM = { id: id || null, source: id ? "élève" : "absent" };
+function versItem(x) {
+  return {
+    item_id: x.sku,
+    item_name: x.name,
+    item_brand: x.brand,
+    item_category: x.category,
+    item_variant: x.size,       // vide quand on regarde un produit sans taille choisie
+    price: x.price,
+    quantity: x.quantity || 1   // 1 par défaut
+  };
+}
 
-  if (!id) {
-    console.warn("[Examen] Aucun conteneur GTM : renseignez GTM_ID dans gtm-install.js");
-    return;
-  }
-
-  (function (w, d, s, l, i) {
-    w[l] = w[l] || []; w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
-    var f = d.getElementsByTagName(s)[0], j = d.createElement(s), dl = l != "dataLayer" ? "&l=" + l : "";
-    j.async = true; j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl; f.parentNode.insertBefore(j, f);
-  })(window, document, "script", "dataLayer", id);
-})();
+/* Vue d'un produit */
+shopHooks.viewItem = function (data) {
+  dataLayer.push({ ecommerce: null });
+  dataLayer.push({
+    event: "view_item",
+    ecommerce: {
+      currency: "EUR",
+      value: data.product.price,
+      items: [versItem(data.product)]
+    }
+  });
+};
